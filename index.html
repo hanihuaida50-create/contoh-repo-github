@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Catatan Lengkap Server</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        pre {
+            background: #eee;
+            padding: 15px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📚 Catatan Lengkap Server & Proxmox</h1>
+
+<div class="container">
+<pre>
+Alamat IP PROXMOX nya: 172.16.51.100:8006 
+NIS:232410259
+PW: Siswa@2026!
+
+DEPLOY CT DEBIAN 13:
+CT ID : 120210
+Hostname : hany
+PW : admin
+'' : admin
+
+Resoul POOL= KLIK
+NEXT
+
+templat: local Kahiang
+NEXT
+
+Disk: local.lvm
+NEXT
+
+CPU,Memory =NEXT
+
+IP4: 172.16.51.210/24
+Gateway: 172.16.51.1
+
+NEXT
+DNS NEXT
+
+Confirm, ✓ ceklis start
+
+DI CONSOLE LOGIN: root, PW=admin
+
+#nano /etc/ssh/sshd_config
+#permit login hapus belah dituna
+jadi permit login yes (ctrl+O enter ctrl+X)
+
+#systemctl restart sshd
+
+CMD
+#ssh root@172.16.51.210 ,yes ,PW=admin
+
+(KALO GAGAL,MASUK FILE EXPLOLER,C,USER,TKJ,SSH-DELET/HAPUS)
+
+#apt update
+#apt upgrade, y
+#apt install Prometheus prometheus-node-exporter, y
+
+#systemctl restart Prometheus
+#systemctl status Prometheus (active running), ctrl C
+
+#systemctl restart prometheus-node-exporter (active running)
+
+*BUKA BROWSER = 172.16.51.210:9090
+Status = target (lihat doang)
+
+instal Grafana
+
+172.16.51.99 = yang paling atas klik kanan, copy link address 
+
+*MASUK CMD LAGI
+
+#apt install musl libfontconfig1
+#wget (KLIK KANAN PASTE LINK YNG TADI ENTER)
+
+#ls
+#dpkg -i grafa (tab)enter
+
+#clear
+
+#systemctl restart grafana-server.service
+#systemctl status grafana-server.service
+
+*BUKA BOWSER
+172.16.51.210:3000
+
+login = admin
+pw = admin
+
+New pw= admin123
+confirm= admin123 SUMBIT
+
+Dari Grafana menu di logo = connection,add new conection,seacrh=Prometheus , ada new data klik prometheus-hany , kebawah 
+
+conection:http://172.16.51.210:9090 SAVE&TEST ,
+•Menu logo , dasbord , new import , isi= 1860 load klik langsung import
+
+WEB SERVER
+
+CMD
+#apt update
+#apt upgrade
+#apt install apache2
+#systemctl enable apache2
+#systemctl start apache2
+#systemctl status apache2
+
+CEK BROWSER 172.16.51.210
+
+#apt install php
+#apt install php-common php-xml php-curl php-zip php-gd php-mbstring php-intl php-json php-soap php-mysql
+
+#nano /var/www/html/info.php
+
+Tambahkan script berikut:
+<?php phpinfo(); ?>
+
+(BISA PAKE WINSCP BUAT WEB NYA)
+
+ini pake sintakna
+<?php
+// Data profil
+$nama = "Hani Huaida";
+$umur = 10;
+$kelas = "XII TKJ";
+$sekolah = "SMK Negeri 1 Soreang";
+$deskripsi = "Saya adalah siswa jurusan Teknik Komputer dan Jaringan yang tertarik dengan dunia IT dan pemrograman.";
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Website Profil</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Website Profil</h1>
+
+        <img src="foto.jpg" alt="Foto Profil" class="foto">
+
+        <h2><?php echo $nama; ?></h2>
+        <p><b>Umur:</b> <?php echo $umur; ?> tahun</p>
+        <p><b>Kelas:</b> <?php echo $kelas; ?></p>
+        <p><b>Sekolah:</b> <?php echo $sekolah; ?></p>
+
+        <p class="deskripsi"><?php echo $deskripsi; ?></p>
+
+        <a href="mailto:email@gmail.com" class="btn">Hubungi Saya</a>
+    </div>
+
+</body>
+</html>
+
+CEK DI BROWSER 172.16.51.210/info.php
+
+#apt install openssl
+#a2enmod ssl
+#mkdir /etc/apache2/ssl
+
+#openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/apache2/ssl/selfsigned.key -out /etc/apache2/ssl/selfsigned.crt
+
+CONTOH PENGISIAN:
+
+Country Name (2 letter code) [AU]: ID
+State or Province Name (full name) [Some-State]: Jawa Barat
+Organization Name (eg, company) [Internet Widgits Pty Ltd]: SMKN 1 Soreang
+Common Name (e.g. server FQDN or YOUR name) []: server.local
+
+#cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/000-default-ssl.conf
+
+#nano /etc/apache2/sites-available/000-default-ssl.conf
+
+KONFIGURASI AWAL HAPUS SEMUA GANTI DENGAN INI:
+
+VirtualHost *:443>
+    ServerAdmin admin@localhost
+    DocumentRoot /var/www/html
+    ServerName server.local
+
+    SSLEngine on
+    SSLCertificateFile /etc/apache2/ssl/selfsigned.crt
+    SSLCertificateKeyFile /etc/apache2/ssl/selfsigned.key
+
+    <Directory /var/www/html>
+        AllowOverride All
+        Options Indexes FollowSymLinks
+        Require all granted
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+</VirtualHost> 
+
+Simpan (Ctrl + O, Enter), lalu keluar (Ctrl + X).
+
+#a2ensite 000-default-ssl.conf
+#a2enmod rewrite
+#systemctl reload apache2
+
+UJI CEK DI BROWSER 172.16.51.210
+
+#nano /etc/apache2/sites-available/000-default.conf
+
+<VirtualHost *:80>
+    ServerAdmin admin@localhost
+    ServerName server.local
+    DocumentRoot /var/www/html
+
+    # Redirect semua akses HTTP ke HTTPS
+    Redirect "/" "https://server.local/"
+
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+</VirtualHost>
+
+SEPERTI TADI 
+
+#systemctl reload apache2
+</pre>
+</div>
+
+</body>
+</html>
